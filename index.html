@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animação de Fundo Minimalista */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(140, 163, 172, 0.1) 0%, rgba(140, 163, 172, 0.05) 100%),
+                radial-gradient(circle at 90% 80%, rgba(140, 163, 172, 0.1) 0%, rgba(140, 163, 172, 0.05) 100%);
+            background-size: 800px 800px, 600px 600px;
+            background-position: 0% 0%, 100% 100%;
+            animation: move-background 10s infinite alternate linear;
+        }
+
+        @keyframes move-background {
+            from {
+                background-position: 0% 0%, 100% 100%;
+            }
+            to {
+                background-position: 100% 100%, 0% 0%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <!-- Header com barra de pesquisa, botões de login e carrinho -->
+    <header class="bg-white shadow-md py-4 px-6 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-2">
+            <!-- Novo Logo de Flor em SVG -->
+            <svg class="w-10 h-10 text-gray-800" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <path d="M12 2C9.467 2 7 4.232 7 7c0 2.115 1.583 4.417 4.5 7.865C12.167 15.657 12 16.5 12 18c0 2.21 1.79 4 4 4s4-1.79 4-4c0-1.5-0.167-2.343-0.5-3.135C15.417 11.417 17 9.115 17 7c0-2.768-2.467-5-5-5zM12 10.5c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"/>
+            </svg>
+            <h1 class="text-3xl font-bold text-gray-800 tracking-wide">Street Style</h1>
+        </div>
+        
+        <!-- Barra de Pesquisa -->
+        <div class="hidden md:flex flex-grow max-w-md mx-8">
+            <input id="search-input" type="text" placeholder="Pesquisar produtos..." class="w-full p-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-800">
+        </div>
+
+        <nav class="hidden md:flex items-center space-x-8">
+            <a href="#verao" class="text-gray-600 hover:text-gray-900 transition-colors duration-300 font-medium">Verão</a>
+            <a href="#outono" class="text-gray-600 hover:text-gray-900 transition-colors duration-300 font-medium">Outono</a>
+            <a href="#inverno" class="text-gray-600 hover:text-gray-900 transition-colors duration-300 font-medium">Inverno</a>
+            <a href="#primavera" class="text-gray-600 hover:text-gray-900 transition-colors duration-300 font-medium">Primavera</a>
+            <button class="text-gray-600 hover:text-gray-900 focus:outline-none" onclick="showLoginModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </button>
+            <button class="text-gray-600 hover:text-gray-900 focus:outline-none relative" onclick="showCartModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">0</span>
+            </button>
+        </nav>
+        <div class="md:hidden flex items-center space-x-4">
+            <button class="text-gray-600 hover:text-gray-900 focus:outline-none relative" onclick="showCartModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="cart-count-mobile" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">0</span>
+            </button>
+            <button id="menu-btn" class="text-gray-600 hover:text-gray-900 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+        <div class="p-4">
+            <input id="search-input-mobile" type="text" placeholder="Pesquisar produtos..." class="w-full p-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-800">
+        </div>
+        <nav class="flex flex-col items-center py-4 space-y-4">
+            <a href="#verao" class="text-gray-600 hover:text-gray-900 font-medium w-full text-center py-2">Verão</a>
+            <a href="#outono" class="text-gray-600 hover:text-gray-900 font-medium w-full text-center py-2">Outono</a>
+            <a href="#inverno" class="text-gray-600 hover:text-gray-900 font-medium w-full text-center py-2">Inverno</a>
+            <a href="#primavera" class="text-gray-600 hover:text-gray-900 font-medium w-full text-center py-2">Primavera</a>
+            <button class="text-gray-600 hover:text-gray-900 font-medium w-full text-center py-2" onclick="showLoginModal()">Login</button>
+        </nav>
+    </div>
+
+    <main class="container mx-auto p-4 md:p-8 flex-grow">
+        <!-- Banner de Promoção -->
+        <section class="bg-white rounded-xl shadow-lg p-8 md:p-12 text-center mb-12" style="background-image: url('https://s2-oglobo.glbimg.com/oKQ55vjeo64qErspZhn6mnKadWU=/0x0:2000x1194/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2024/y/t/Onrko1RLmlizAVtoNyfg/arte-9-.png'); background-size: cover; background-position: center;">
+            <div class="bg-white bg-opacity-70 p-6 rounded-lg inline-block">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-gray-800 mb-4">Novo na Coleção de Verão!</h2>
+                <p class="text-lg md:text-xl text-gray-700 mb-6">Explore as últimas tendências e adicione estilo ao seu guarda-roupa.</p>
+                <a href="#verao" class="bg-black text-white px-8 py-3 rounded-full font-semibold hover:bg-gray-800 transition-colors duration-300">Compre Agora</a>
+            </div>
+        </section>
+
+        <!-- Seção Verão -->
+        <section id="verao" class="py-12">
+            <h2 class="text-4xl font-extrabold text-center mb-12">Coleção Verão</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Shorts de Linho">
+                    <img src="https://images.tcdn.com.br/img/img_prod/1191455/short_slip_leve_seca_rapido_preto_43_1_12e25bd9aefda821e0668d2108aeba28.jpg" alt="Shorts Leve" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Shorts de Linho</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 99,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('shorts')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('shorts')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Chinelo de Couro">
+                    <img src="https://images.tcdn.com.br/img/img_prod/1169687/sandalia_chinelo_de_couro_masculina_casual_premium_csal_75_1_69bd345ba3d05687abe7510613b32a38.jpg" alt="Chinelo de Couro" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Chinelo de Couro</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 129,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('chinelo')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('chinelo')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Vestido Fluido">
+                    <img src="https://d3vnyi5j6ba1mc.cloudfront.net/Custom/Content/Products/17/34/1734725_vestido-slim-com-fenda-440113524_l3_638483389231193299.webp" alt="Vestido Fluido" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Vestido Fluido</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 189,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('vestido')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('vestido')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Camiseta Branca">
+                    <img src="https://cdn.awsli.com.br/600x1000/1960/1960866/produto/151133171/b7928a7c02.jpg" alt="Camiseta Branca" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Camiseta Branca</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 59,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('camiseta-branca')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('camiseta-branca')">Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Outono -->
+        <section id="outono" class="py-12">
+            <h2 class="text-4xl font-extrabold text-center mb-12">Coleção Outono</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Suéter de Lã">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXyvUL_xbqq7HHsmvzleDiuCasXNtOdtZxBQ&s" alt="Suéter Essencial" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Suéter de Lã</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 179,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('sueter')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('sueter')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Calça Cargo">
+                    <img src="https://ddlns2dam76cr.cloudfront.net/Custom/Content/Products/10/11/101127_calca-cargo-multiplos-bolsos-frontais-br-07-01-1871_l1_638520645536558243.webp" alt="Calça Cargo" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Calça Cargo</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 169,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('calca-cargo')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('calca-cargo')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Blusa de Gola Alta">
+                    <img src="https://lojalevis.vtexassets.com/arquivos/ids/509412-800-800?v=638439480767830000&width=800&height=800&aspect=true" alt="Blusa de Gola Alta" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Blusa de Gola Alta</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 119,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('blusa-gola-alta')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('blusa-gola-alta')">Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Inverno -->
+        <section id="inverno" class="py-12">
+            <h2 class="text-4xl font-extrabold text-center mb-12">Coleção Inverno</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Jaqueta Clássica">
+                    <img src="https://cdn.shoppub.io/cdn-cgi/image/w=1000,h=1000,q=80,f=auto/mkd/media/uploads/produtos/foto/mkieagun/32438.jpg" alt="Jaqueta Clássica" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Jaqueta Clássica</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 299,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('jaqueta')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('jaqueta')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Casaco de Lã">
+                    <img src="https://images.tcdn.com.br/img/img_prod/1072317/jaqueta_termica_tradicional_em_la_uruguaia_321_1_6d9992248dba30949292292df9f9eaba.jpg" alt="Casaco de Lã" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Casaco de Lã</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 349,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('casaco')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('casaco')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Touca de Lã">
+                    <img src="https://www.hangar33.com.br/dw/image/v2/BFCG_PRD/on/demandware.static/-/Sites-masterCatalog_Lunelli/default/dw7f028131/large/hangar33-1.74836-000156-D1.jpg?sw=900&sfrm=jpg&sm=fit&q=80" alt="Touca" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Touca de Lã</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 59,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('touca')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('touca')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Luvas de Couro">
+                    <img src="https://img.joomcdn.net/5cc20439595d90499a09b5a367af4d0aaa4d041a_original.jpeg" alt="Luvas" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Luvas de Couro</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 89,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('luvas')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('luvas')">Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Primavera -->
+        <section id="primavera" class="py-12">
+            <h2 class="text-4xl font-extrabold text-center mb-12">Coleção Primavera</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Calça Jogger">
+                    <img src="https://static.netshoes.com.br/produtos/calca-jogger-tactel-premium-com-elastano-fitness-academia/06/1HC-0199-006/1HC-0199-006_zoom1.jpg?ts=1743610266&ims=544x" alt="Calça Jogger" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Calça Jogger</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 149,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('calca')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('calca')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Jaqueta Corta-Vento">
+                    <img src="https://io.convertiez.com.br/m/oboto/shop/products/images/3608/large/corta-vento-de-pesca-presa-viva-azul-marinho_13666.jpg" alt="Jaqueta Corta-Vento" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Jaqueta Corta-Vento</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 219,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('corta-vento')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('corta-vento')">Carrinho</button>
+                    </div>
+                </div>
+                <div class="product-card bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:shadow-xl transition-shadow duration-300" data-name="Blazer Casual">
+                    <img src="https://img.lojasrenner.com.br/item/841248650/original/3.jpg" alt="Blazer Casual" class="rounded-lg mb-4 w-full h-auto">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-2">Blazer Casual</h3>
+                    <p class="text-lg text-gray-600 font-medium mb-4">R$ 259,90</p>
+                    <div class="flex space-x-4">
+                        <button class="bg-black text-white px-6 py-2 rounded-full hover:bg-gray-800 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50" onclick="showProductDetails('blazer')">Ver Detalhes</button>
+                        <button class="bg-gray-300 text-gray-800 px-6 py-2 rounded-full hover:bg-gray-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50" onclick="addToCart('blazer')">Carrinho</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Detalhes do Produto -->
+    <div id="product-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full flex flex-col md:flex-row overflow-hidden">
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div id="product-image-container" class="w-full md:w-1/2 p-4 flex items-center justify-center">
+                <img id="modal-image" src="" alt="Produto" class="rounded-lg max-h-[80vh] w-auto">
+            </div>
+            <div class="w-full md:w-1/2 p-8 flex flex-col">
+                <h2 id="modal-title" class="text-4xl font-bold mb-4"></h2>
+                <p id="modal-price" class="text-2xl text-gray-600 font-medium mb-6"></p>
+
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2">Descrição</h3>
+                    <p id="modal-description" class="text-gray-700 text-base leading-relaxed"></p>
+                </div>
+
+                <div class="flex items-center mb-6 space-x-4">
+                    <button id="favorite-btn" class="flex items-center space-x-2 text-gray-500 hover:text-red-500 transition-colors duration-300 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span>Favoritar</span>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-medium">Tamanhos:</span>
+                        <select id="modal-sizes" class="border rounded-full px-3 py-1 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-black"></select>
+                    </div>
+                </div>
+
+                <div class="flex-grow">
+                    <button id="modal-add-to-cart-btn" class="w-full bg-black text-white py-3 rounded-full hover:bg-gray-800 transition-colors duration-300 font-semibold focus:outline-none focus:ring-2 focus:ring-black focus:ring-opacity-50">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Carrinho -->
+    <div id="cart-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-8 relative">
+            <button id="close-cart-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h2 class="text-3xl font-bold mb-6">Seu Carrinho</h2>
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Itens do carrinho serão inseridos aqui via JS -->
+                <p class="text-gray-500 italic">Seu carrinho está vazio.</p>
+            </div>
+            <div class="flex justify-between items-center text-lg font-semibold mb-6 border-t pt-4">
+                <span>Total:</span>
+                <span id="cart-total-price">R$ 0,00</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-black text-white py-3 rounded-full hover:bg-gray-800 transition-colors duration-300 font-semibold">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <!-- Modal de Checkout (Pagamento) -->
+    <div id="checkout-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-8 relative">
+            <button id="close-checkout-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h2 class="text-3xl font-bold mb-6 text-center">Finalizar Compra</h2>
+            
+            <div class="mb-6">
+                <p class="text-xl font-semibold text-center">Total do Pedido: <span id="checkout-total-price">R$ 0,00</span></p>
+            </div>
+
+            <div class="mb-6">
+                <label for="coupon-code" class="block text-gray-700 font-semibold mb-2">Cupom de Desconto</label>
+                <div class="flex space-x-2">
+                    <input type="text" id="coupon-code" placeholder="Digite seu cupom" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                    <button id="apply-coupon-btn" class="bg-black text-white px-6 py-2 rounded-lg hover:bg-gray-800 transition-colors duration-300 font-semibold">Aplicar</button>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold mb-4">Formas de Pagamento</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2 p-4 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors duration-300" onclick="selectPayment('pix')">
+                        <input type="radio" id="payment-pix" name="payment-method" value="pix" class="h-4 w-4 text-black focus:ring-black">
+                        <label for="payment-pix" class="font-medium text-gray-800">Pix</label>
+                    </div>
+                    <div class="flex items-center space-x-2 p-4 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-200 transition-colors duration-300" onclick="selectPayment('card')">
+                        <input type="radio" id="payment-card" name="payment-method" value="card" class="h-4 w-4 text-black focus:ring-black">
+                        <label for="payment-card" class="font-medium text-gray-800">Cartão de Crédito</label>
+                    </div>
+                </div>
+            </div>
+
+            <button id="complete-purchase-btn" class="w-full bg-black text-white py-3 rounded-full hover:bg-gray-800 transition-colors duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>Finalizar Compra</button>
+        </div>
+    </div>
+    
+    <!-- Modal de Login -->
+    <div id="login-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 relative">
+            <button id="close-login-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h2 class="text-3xl font-bold text-center mb-6">Login</h2>
+            <form class="space-y-4">
+                <div>
+                    <label for="email" class="block text-gray-700">Email</label>
+                    <input type="email" id="email" class="w-full mt-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+                <div>
+                    <label for="password" class="block text-gray-700">Senha</label>
+                    <input type="password" id="password" class="w-full mt-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                </div>
+                <button type="submit" class="w-full bg-black text-white py-3 rounded-full hover:bg-gray-800 transition-colors duration-300 font-semibold">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-6 px-4 text-center">
+        <p class="text-sm">&copy; 2024 Street Style. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const productModal = document.getElementById('product-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const cartModal = document.getElementById('cart-modal');
+            const closeCartModalBtn = document.getElementById('close-cart-modal');
+            const loginModal = document.getElementById('login-modal');
+            const closeLoginModalBtn = document.getElementById('close-login-modal');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const closeCheckoutModalBtn = document.getElementById('close-checkout-modal');
+            const favoriteBtn = document.getElementById('favorite-btn');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const applyCouponBtn = document.getElementById('apply-coupon-btn');
+            const completePurchaseBtn = document.getElementById('complete-purchase-btn');
+            const searchInput = document.getElementById('search-input');
+            const searchInputMobile = document.getElementById('search-input-mobile');
+
+            let cart = [];
+            let totalCartPrice = 0;
+
+            // Mock data for products
+            const products = {
+                'shorts': {
+                    title: 'Shorts de Linho',
+                    price: 99.90,
+                    image: 'https://images.tcdn.com.br/img/img_prod/1191455/short_slip_leve_seca_rapido_preto_43_1_12e25bd9aefda821e0668d2108aeba28.jpg',
+                    description: 'Shorts de linho leve e respirável, ideal para dias quentes. A modelagem solta garante conforto e estilo.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                },
+                'chinelo': {
+                    title: 'Chinelo de Couro',
+                    price: 129.90,
+                    image: 'https://images.tcdn.com.br/img/img_prod/1169687/sandalia_chinelo_de_couro_masculina_casual_premium_csal_75_1_69bd345ba3d05687abe7510613b32a38.jpg',
+                    description: 'Chinelo com design minimalista e tiras de couro legítimo. Conforto e elegância para os seus pés no verão.',
+                    sizes: ['36', '37', '38', '39', '40', '41', '42']
+                },
+                'vestido': {
+                    title: 'Vestido Fluido',
+                    price: 189.90,
+                    image: 'https://d3vnyi5j6ba1mc.cloudfront.net/Custom/Content/Products/17/34/1734725_vestido-slim-com-fenda-440113524_l3_638483389231193299.webp',
+                    description: 'Vestido de tecido leve e fluído, perfeito para as noites de verão. Possui um caimento elegante e um toque suave na pele.',
+                    sizes: ['P', 'M', 'G']
+                },
+                'camiseta-branca': {
+                    title: 'Camiseta Branca',
+                    price: 59.90,
+                    image: 'https://placehold.co/400x400/ffffff/000?text=Camiseta+Branca',
+                    description: 'Camiseta básica de algodão, essencial para qualquer guarda-roupa. Conforto e versatilidade em uma única peça.',
+                    sizes: ['P', 'M', 'G', 'GG', 'XG']
+                },
+                'sueter': {
+                    title: 'Suéter de Lã',
+                    price: 179.90,
+                    image: 'https://placehold.co/400x400/a3d9b4/333?text=Suéter+Essencial',
+                    description: 'Suéter de lã macia e aconchegante, ideal para as tardes frescas de outono. Estilo versátil para qualquer ocasião.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                },
+                'calca-cargo': {
+                    title: 'Calça Cargo',
+                    price: 169.90,
+                    image: 'https://placehold.co/400x400/8c7e6c/333?text=Calça+Cargo',
+                    description: 'Calça cargo com bolsos utilitários e modelagem solta. Conforto e praticidade para o dia a dia no outono.',
+                    sizes: ['38', '40', '42', '44']
+                },
+                'blusa-gola-alta': {
+                    title: 'Blusa de Gola Alta',
+                    price: 119.90,
+                    image: 'https://placehold.co/400x400/e9c46a/333?text=Blusa+Gola+Alta',
+                    description: 'Blusa de gola alta em malha fina, perfeita para criar looks sofisticados no outono. Ótimo caimento e toque suave.',
+                    sizes: ['P', 'M', 'G']
+                },
+                'jaqueta': {
+                    title: 'Jaqueta Clássica',
+                    price: 299.90,
+                    image: 'https://placehold.co/400x400/84b6f4/333?text=Jaqueta+Clássica',
+                    description: 'Jaqueta de couro sintético com design atemporal. Forro interno macio para maior conforto nos dias frios.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                },
+                'casaco': {
+                    title: 'Casaco de Lã',
+                    price: 349.90,
+                    image: 'https://placehold.co/400x400/84b6f4/333?text=Casaco+de+Lã',
+                    description: 'Casaco longo em lã, ideal para um visual sofisticado e para se manter aquecido no inverno. Possui bolsos laterais e cinto removível.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                },
+                'touca': {
+                    title: 'Touca de Lã',
+                    price: 59.90,
+                    image: 'https://placehold.co/400x400/7a5223/fff?text=Touca',
+                    description: 'Touca de lã macia e confortável, perfeita para completar o look de inverno e se proteger do frio.',
+                    sizes: ['Único']
+                },
+                'luvas': {
+                    title: 'Luvas de Couro',
+                    price: 89.90,
+                    image: 'https://placehold.co/400x400/7a5223/fff?text=Luvas',
+                    description: 'Luvas de couro genuíno, elegantes e funcionais para os dias mais frios. Forro interno para maior conforto térmico.',
+                    sizes: ['P', 'M', 'G']
+                },
+                'calca': {
+                    title: 'Calça Jogger',
+                    price: 149.90,
+                    image: 'https://placehold.co/400x400/f4a261/333?text=Calça+Jogger',
+                    description: 'Calça jogger em tecido leve, perfeita para a transição de estações. Cós elástico e punhos ajustados para um caimento moderno.',
+                    sizes: ['38', '40', '42', '44', '46']
+                },
+                'corta-vento': {
+                    title: 'Jaqueta Corta-Vento',
+                    price: 219.90,
+                    image: 'https://placehold.co/400x400/c9cba3/333?text=Jaqueta+Corta-Vento',
+                    description: 'Jaqueta corta-vento leve e funcional, ideal para os dias de primavera. Protege do vento e da chuva leve sem comprometer o estilo.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                },
+                'blazer': {
+                    title: 'Blazer Casual',
+                    price: 259.90,
+                    image: 'https://placehold.co/400x400/e7ecef/333?text=Blazer+Casual',
+                    description: 'Blazer casual de algodão, com corte moderno e versátil. Pode ser usado em ambientes de trabalho ou eventos sociais.',
+                    sizes: ['P', 'M', 'G', 'GG']
+                }
+            };
+
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Funções para abrir/fechar modais
+            window.showCartModal = () => {
+                updateCartModal();
+                cartModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            };
+            closeCartModalBtn.addEventListener('click', () => {
+                cartModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+
+            window.showLoginModal = () => {
+                loginModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            };
+            closeLoginModalBtn.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+
+            window.showProductDetails = (productId) => {
+                const product = products[productId];
+                if (!product) return;
+
+                document.getElementById('modal-title').innerText = product.title;
+                document.getElementById('modal-price').innerText = `R$ ${product.price.toFixed(2).replace('.', ',')}`;
+                document.getElementById('modal-image').src = product.image;
+                document.getElementById('modal-description').innerText = product.description;
+
+                const sizesSelect = document.getElementById('modal-sizes');
+                sizesSelect.innerHTML = '';
+                product.sizes.forEach(size => {
+                    const option = document.createElement('option');
+                    option.value = size;
+                    option.innerText = size;
+                    sizesSelect.appendChild(option);
+                });
+
+                // Botão de adicionar ao carrinho dentro do modal
+                const modalAddToCartBtn = document.getElementById('modal-add-to-cart-btn');
+                modalAddToCartBtn.onclick = () => {
+                    const selectedSize = sizesSelect.value;
+                    addToCart(productId, selectedSize);
+                    productModal.classList.add('hidden');
+                    document.body.style.overflow = '';
+                };
+
+                productModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            };
+
+            closeModalBtn.addEventListener('click', () => {
+                productModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+
+            productModal.addEventListener('click', (e) => {
+                if (e.target === productModal) {
+                    productModal.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }
+            });
+
+            // Lógica do carrinho
+            window.addToCart = (productId) => {
+                const product = products[productId];
+                const existingItem = cart.find(item => item.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ id: productId, ...product, quantity: 1 });
+                }
+                alert('Produto adicionado ao carrinho!');
+                updateCartCount();
+            };
+            
+            function updateCartCount() {
+                const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-count').innerText = count;
+                document.getElementById('cart-count-mobile').innerText = count;
+            }
+
+            function updateCartModal() {
+                const cartItemsContainer = document.getElementById('cart-items');
+                cartItemsContainer.innerHTML = '';
+                totalCartPrice = 0;
+
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<p class="text-gray-500 italic">Seu carrinho está vazio.</p>';
+                    document.getElementById('checkout-btn').disabled = true;
+                } else {
+                    document.getElementById('checkout-btn').disabled = false;
+                    cart.forEach(item => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.classList.add('flex', 'justify-between', 'items-center', 'p-4', 'bg-gray-100', 'rounded-lg');
+                        itemDiv.innerHTML = `
+                            <div class="flex items-center space-x-4">
+                                <img src="${item.image}" alt="${item.title}" class="w-16 h-16 rounded-lg object-cover">
+                                <div>
+                                    <p class="font-semibold">${item.title}</p>
+                                    <p class="text-sm text-gray-600">Qtd: ${item.quantity}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <p class="font-semibold">R$ ${(item.price * item.quantity).toFixed(2).replace('.', ',')}</p>
+                                <button class="text-red-500 hover:text-red-700" onclick="removeFromCart('${item.id}')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        `;
+                        cartItemsContainer.appendChild(itemDiv);
+                        totalCartPrice += item.price * item.quantity;
+                    });
+                }
+                document.getElementById('cart-total-price').innerText = `R$ ${totalCartPrice.toFixed(2).replace('.', ',')}`;
+            }
+
+            window.removeFromCart = (productId) => {
+                const itemIndex = cart.findIndex(item => item.id === productId);
+                if (itemIndex > -1) {
+                    cart.splice(itemIndex, 1);
+                    updateCartModal();
+                    updateCartCount();
+                }
+            };
+
+            checkoutBtn.addEventListener('click', () => {
+                cartModal.classList.add('hidden');
+                document.getElementById('checkout-total-price').innerText = `R$ ${totalCartPrice.toFixed(2).replace('.', ',')}`;
+                checkoutModal.classList.remove('hidden');
+            });
+
+            closeCheckoutModalBtn.addEventListener('click', () => {
+                checkoutModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+
+            // Lógica de pagamento e cupom
+            applyCouponBtn.addEventListener('click', () => {
+                const couponInput = document.getElementById('coupon-code');
+                const couponCode = couponInput.value.trim().toUpperCase();
+                let discount = 0;
+
+                if (couponCode === 'STREET10') {
+                    discount = totalCartPrice * 0.10;
+                    totalCartPrice -= discount;
+                    document.getElementById('checkout-total-price').innerText = `R$ ${totalCartPrice.toFixed(2).replace('.', ',')}`;
+                    alert('Cupom aplicado com sucesso! Você ganhou 10% de desconto.');
+                } else if (couponCode === '') {
+                     alert('Por favor, digite um cupom para aplicar.');
+                }
+                else {
+                    alert('Cupom inválido. Tente novamente.');
+                }
+            });
+
+            completePurchaseBtn.addEventListener('click', () => {
+                alert('Compra finalizada com sucesso! Agradecemos a sua preferência.');
+                cart = [];
+                updateCartCount();
+                checkoutModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+
+            const paymentRadios = document.querySelectorAll('input[name="payment-method"]');
+            paymentRadios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    completePurchaseBtn.disabled = false;
+                });
+            });
+
+            window.selectPayment = (method) => {
+                const radio = document.getElementById(`payment-${method}`);
+                if (radio) {
+                    radio.checked = true;
+                    completePurchaseBtn.disabled = false;
+                }
+            };
+
+            // Lógica da barra de pesquisa
+            const allProducts = document.querySelectorAll('.product-card');
+
+            function filterProducts(query) {
+                const lowercaseQuery = query.toLowerCase();
+                allProducts.forEach(product => {
+                    const productName = product.dataset.name.toLowerCase();
+                    if (productName.includes(lowercaseQuery) || query === '') {
+                        product.style.display = 'flex';
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+            }
+
+            searchInput.addEventListener('input', (e) => {
+                filterProducts(e.target.value);
+            });
+
+            searchInputMobile.addEventListener('input', (e) => {
+                filterProducts(e.target.value);
+            });
+
+            function alert(message) {
+                const existingAlert = document.getElementById('custom-alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+                const alertDiv = document.createElement('div');
+                alertDiv.id = 'custom-alert';
+                alertDiv.classList.add('fixed', 'bottom-4', 'right-4', 'bg-black', 'text-white', 'px-6', 'py-3', 'rounded-full', 'shadow-lg', 'z-[100]', 'transition-opacity', 'duration-300', 'opacity-0');
+                alertDiv.innerText = message;
+                document.body.appendChild(alertDiv);
+                setTimeout(() => {
+                    alertDiv.classList.add('opacity-100');
+                }, 10);
+                setTimeout(() => {
+                    alertDiv.classList.remove('opacity-100');
+                    setTimeout(() => {
+                        alertDiv.remove();
+                    }, 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
